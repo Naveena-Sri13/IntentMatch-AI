@@ -187,6 +187,7 @@ def get_candidate(
     """Retrieve stored candidate understanding and recent preference events."""
     service = ProfileService(session=session)
     candidate = service.get_candidate(candidate_id)
+
     if candidate is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -194,6 +195,7 @@ def get_candidate(
         )
 
     events = service.get_recent_events(candidate_id)
+
     return CandidateDetailResponse(
         id=candidate.id,
         understanding=CandidateUnderstanding.model_validate(candidate.understanding),
@@ -226,6 +228,7 @@ def update_candidate_preferences(
 ) -> CandidateResponse:
     """Append a preference utterance event and incrementally merge understanding."""
     service = ProfileService(session=session, extractor=extractor)
+
     try:
         candidate = service.update_preferences(candidate_id, payload.utterance)
     except MissingGeminiKeyError as exc:
@@ -256,81 +259,3 @@ def update_candidate_preferences(
         created_at=candidate.created_at,
         updated_at=candidate.updated_at,
     )
-
-
-@router.get(
-    "/api/candidates/{candidate_id}/recommendations",
-    response_model=RecommendationResponse,
-)
-def get_candidate_recommendations(
-    candidate_id: str,
-    limit: int = Query(default=10, ge=1, le=50),
-    session: Session = Depends(get_session),
-    embedding_client: Optional[EmbeddingClient] = Depends(get_embedding_client),
-) -> RecommendationResponse:
-    """Retrieve hybrid, eligibility-filtered, ranked, and grounded job recommendations."""
-    service = ProfileService(session=session)
-    candidate = service.get_candidate(candidate_id)
-    if candidate is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Candidate {candidate_id!r} not found",
-        )
-
-    understanding = CandidateUnderstanding.model_validate(candidate.understanding)
-    try:
-        return recommend_jobs(
-            candidate_id=candidate.id,
-            understanding=understanding,
-            session=session,
-            embedding_client=embedding_client,
-            limit=limit,
-            auto_populate_embeddings=embedding_client is not None,
-        )
-    except EmbeddingUpstreamError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=str(exc),
-        ) from exc
-
-
-@router.post("/api/chat", response_model=ConversationTurnResponse)
-def conversation_turn(
-    payload: ConversationTurnRequest,
-    limit: int = Query(default=10, ge=1, le=50),
-    session: Session = Depends(get_session),
-    extractor: ExtractionService = Depends(get_extraction_service),
-    embedding_client: Optional[EmbeddingClient] = Depends(get_embedding_client),
-) -> ConversationTurnResponse:
-    """Process a guided conversational turn with deterministic readiness and recommendations."""
-    try:
-        result = handle_conversation_turn(
-            utterance=payload.utterance,
-            session=session,
-            extractor=extractor,
-            candidate_id=payload.candidate_id,
-            embedding_client=embedding_client,
-            limit=limit,
-        )
-    except MissingGeminiKeyError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(exc),
-        ) from exc
-    except (GeminiExtractionError, EmbeddingUpstreamError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=str(exc),
-        ) from exc
-    except ExtractionValidationError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=str(exc),
-        ) from exc
-
-    if result is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Candidate {payload.candidate_id!r} not found",
-        )
-    return result
