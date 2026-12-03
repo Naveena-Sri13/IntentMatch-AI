@@ -1,6 +1,13 @@
 """SQLModel database table definitions."""
 
-from app.models.tables import Candidate, Job, JobEmbedding, Message, PreferenceEvent
+from app.models.tables import (
+    Candidate,
+    Job,
+    JobEmbedding,
+    JobIntelligence,
+    Message,
+    PreferenceEvent,
+)
 
 __all__ = [
     "Candidate",
@@ -8,4 +15,5 @@ __all__ = [
     "Message",
     "Job",
     "JobEmbedding",
+    "JobIntelligence",
 ]

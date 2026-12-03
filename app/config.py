@@ -19,6 +19,8 @@ class Settings(BaseModel):
     dataset_label: str = os.getenv("DATASET_LABEL", "curated_demo")
     gemini_api_key: str | None = os.getenv("GEMINI_API_KEY") or None
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini_embedding_model: str = os.getenv("GEMINI_EMBEDDING_MODEL", "gemini-embedding-001")
+    embedding_dimension: int = int(os.getenv("EMBEDDING_DIMENSION", "768"))
 
 
 @lru_cache

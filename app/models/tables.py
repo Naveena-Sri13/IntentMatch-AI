@@ -107,3 +107,45 @@ class JobEmbedding(SQLModel, table=True):
         sa_column=Column(JSON, nullable=False),
     )
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+class JobIntelligence(SQLModel, table=True):
+    """Structured job intelligence linked one-to-one with a Job record."""
+
+    __tablename__ = "job_intelligence"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    job_id: str = Field(foreign_key="jobs.id", unique=True, index=True, nullable=False)
+    role_family: str = Field(index=True, nullable=False)
+    seniority: str = Field(index=True, nullable=False)
+    domain: Optional[str] = Field(default=None, nullable=True)
+    industry: Optional[str] = Field(default=None, nullable=True)
+    company_size: Optional[str] = Field(default=None, nullable=True)
+    qualifications: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(JSON, nullable=False),
+    )
+    mandatory_requirements: list[dict[str, Any]] = Field(
+        default_factory=list,
+        sa_column=Column(JSON, nullable=False),
+    )
+    preferred_requirements: list[dict[str, Any]] = Field(
+        default_factory=list,
+        sa_column=Column(JSON, nullable=False),
+    )
+    is_internship: bool = Field(default=False, nullable=False)
+    is_entry_level: bool = Field(default=False, nullable=False)
+    unknown_fields: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(JSON, nullable=False),
+    )
+    provenance: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(JSON, nullable=False),
+    )
+    source_metadata: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(JSON, nullable=False),
+    )
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+    updated_at: datetime = Field(default_factory=utc_now, nullable=False)

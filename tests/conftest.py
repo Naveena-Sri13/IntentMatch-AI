@@ -11,6 +11,7 @@ from app.api.routes import get_extraction_service
 from app.db import build_engine, get_session, init_db
 from app.main import create_app
 from app.services.extraction import ExtractionService, MockGeminiClient
+from app.services.job_intelligence import seed_job_intelligence
 from app.services.seed import seed_curated_demo_jobs
 
 
@@ -25,6 +26,7 @@ def test_engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     init_db(engine)
     with Session(engine) as session:
         seed_curated_demo_jobs(session)
+        seed_job_intelligence(session)
     return engine
 
 

@@ -1,12 +1,12 @@
 """Pydantic schemas for IntentMatch AI."""
 
 from app.schemas.candidate import (
+    CandidateConstraints,
     CandidateCreateRequest,
     CandidateDetailResponse,
+    CandidateFacts,
     CandidateResponse,
     CandidateUnderstanding,
-    CandidateConstraints,
-    CandidateFacts,
     ConstraintField,
     ConstraintItem,
     ConstraintOperator,
@@ -22,6 +22,17 @@ from app.schemas.candidate import (
     RoleFact,
     SkillItem,
     TextFact,
+)
+from app.schemas.conversation import (
+    ConversationTurnRequest,
+    ConversationTurnResponse,
+    ReadinessAssessment,
+)
+from app.schemas.recommendation import (
+    ExplanationSchema,
+    RecommendationResponse,
+    RecommendedJobItem,
+    RetrievalDebugSchema,
 )
 
 __all__ = [
@@ -46,4 +57,8 @@ __all__ = [
     "CandidateResponse",
     "CandidateDetailResponse",
     "HealthResponse",
+    "RetrievalDebugSchema",
+    "ExplanationSchema",
+    "RecommendedJobItem",
+    "RecommendationResponse",
 ]

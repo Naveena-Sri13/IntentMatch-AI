@@ -8,6 +8,7 @@ from sqlmodel import Session
 from app.api.routes import router
 from app.config import get_settings
 from app.db import engine, init_db
+from app.services.job_intelligence import seed_job_intelligence
 from app.services.seed import seed_curated_demo_jobs
 
 
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI):
     init_db()
     with Session(engine) as session:
         seed_curated_demo_jobs(session)
+        seed_job_intelligence(session)
     yield
 
 
