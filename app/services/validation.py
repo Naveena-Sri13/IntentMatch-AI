@@ -14,7 +14,7 @@ from app.schemas.candidate import (
 
 _WS_RE = re.compile(r"\s+")
 _EXPLICIT_ZERO_RE = re.compile(
-    r"\b(0\s*(months?|mos?|years?|yrs?)|zero\s*(months?|years?)|no\s+(prior\s+)?experience)\b",
+    r"\b(0\s*(months?|mos?|years?|yrs?)|zero\s*(months?|years?)|no\s+(prior\s+)?experience|no\s+formal\s+work\s+experience)\b",
     re.IGNORECASE,
 )
 _PREFERENCE_INTENT_RE = re.compile(
